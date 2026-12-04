@@ -1,22 +1,28 @@
 using Accessors: @set
-using ExperimentLab: @config, configtree
-using Configurations: to_dict, from_dict
+import AlgorithmsInterface as AI
 
-@testset "sweep configuration is independent of MPS" begin
-    for original in (CircularSweep(max_sweeps=3), ZigzagSweep(max_sweeps=3))
+@testset "native sweep policies and keyword construction" begin
+    @test LatticeIteratorLab.AbstractUpdate <: AI.Algorithm
+    @test LatticeIteratorLab.AbstractSweep <: LatticeIteratorLab.AbstractUpdate
+    for Sweep in (CircularSweep, ZigzagSweep)
+        original = Sweep(max_sweeps=3)
+        @test original isa AI.Algorithm
+        @test Sweep(Int32(3)).max_sweeps == 3
+        @test typeof(original)(; max_sweeps=original.max_sweeps).max_sweeps == 3
         changed = @set original.max_sweeps = 2
         @test changed.max_sweeps == 2
         @test original.max_sweeps == 3
-        @test from_dict(typeof(original), to_dict(original)) == original
+        @test_throws ArgumentError Sweep(max_sweeps=-1)
+        @test_throws ArgumentError (@set original.max_sweeps = -1)
+        @test which(show, (IO, MIME"text/plain", typeof(original))) ===
+              which(show, (IO, MIME"text/plain", AI.Algorithm))
     end
-    config = @config """
-    LatticeIteratorLab.CircularSweep
-      max_sweeps: 2
-    """
-    @test length(sweep_states(config, 4)) == 8
+    @test length(sweep_states(CircularSweep(max_sweeps=2), 4)) == 8
+    @test !isdefined(LatticeIteratorLab, :CONFIG_REGISTRY)
     loaded = Set(pkg.name for pkg in keys(Base.loaded_modules))
-    @test !("PMPSLab" in loaded)
-    @test !("MPSKit" in loaded)
+    for name in ("ExperimentLab", "Configurations", "PMPSLab", "MPSKit")
+        @test !(name in loaded)
+    end
 end
 
 @testset "completed-sweep boundaries" begin
@@ -36,20 +42,4 @@ end
         @test completed_at == boundaries
     end
     @test completes_sweep(SweepState{Forward}(1, 0), nothing)
-end
-
-import ExperimentLab
-
-@testset "LatticeIteratorLab configuration identities" begin
-    for config in (CircularSweep(max_sweeps=3), ZigzagSweep(max_sweeps=2)), defaults in (true, false)
-        registry = ExperimentLab.config_registry(typeof(config))
-        record = ExperimentLab.config_record(registry, config; include_defaults=defaults)
-        @test record["type"] == "LatticeIteratorLab." * string(nameof(typeof(config)))
-        @test haskey(record, "parameters")
-        io = IOBuffer()
-        ExperimentLab.writeconfig(io, config; include_defaults=defaults)
-        text = String(take!(io))
-        @test isequal(ExperimentLab.readconfig(IOBuffer(text), typeof(config)), config)
-        @test isequal(ExperimentLab.readconfig(IOBuffer(text), registry), config)
-    end
 end

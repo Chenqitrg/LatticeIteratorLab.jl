@@ -39,7 +39,7 @@ For custom sweep policies, implement `LatticeIteratorLab.sweep_states` for a sub
 `LatticeIteratorLab.AbstractSweep`. The current protocol uses integer iterator cursors.
 
 The configuration hierarchy is
-`AbstractSweep <: AbstractUpdate <: AbstractAlgorithmConfig`.
+`AbstractSweep <: AbstractUpdate <: AlgorithmsInterface.Algorithm`.
 `LatticeIteratorLab.AbstractUpdate` is the common base for update policies;
 `LatticeIteratorLab.AbstractSweep` specializes it for sweep-based traversal.
 Both abstract types are public and accessed with qualified names.
@@ -49,11 +49,14 @@ The existing one-dimensional sweep types and iteration protocol remain unchanged
 
 ## Configuration and setup
 
-Sweep policies are immutable ExperimentLab configurations, supporting
-construction trees, parameter updates, and data interchange under `LatticeIteratorLab`
-constructor names. Configurations defines the options; ExperimentLab provides tree construction,
-display and JSON files.
-Keep it beside this repository, then run:
+Sweep policies use `Base.@kwdef` and checked ordinary constructors. Accessors
+can update parameters; Julia supplies the default equality and hashing semantics.
+AlgorithmsInterface owns algorithm display (including tree display when available
+upstream). This package defines no policy-specific display or configuration registry.
+Applications own their settings formats and serialization; ExperimentLab's `@config`
+and configuration JSON helpers are no longer part of this package's interface.
+
+Run:
 
 ```sh
 julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.test()'

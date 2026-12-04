@@ -3,17 +3,15 @@ uuid = "fe9b439f-8eb6-4306-8b6e-a4fd64b7a696"
 version = "0.1.0"
 
 [deps]
-Configurations = "5218b696-f38b-4ac9-8b61-a12ec717816d"
-ExperimentLab = "29f77e63-5c80-4c5a-8fc3-cbf639322b6d"
+AlgorithmsInterface = "d1e3940c-cd12-4505-8585-b0a4b322527d"
 
 [sources]
-ExperimentLab = {path = "../ExperimentLab"}
+AlgorithmsInterface = {url = "https://github.com/QuantumKitHub/AlgorithmsInterface.jl.git", rev = "abe2c54a754e52cf86ceaeae5d01ff03c31558d8"}
 
 [compat]
-Configurations = "0.17.6"
+AlgorithmsInterface = "0.1.1"
 Accessors = "0.1.44"
 julia = "1.12"
-ExperimentLab = "0.1"
 Test = "1.11"
 
 [extras]
