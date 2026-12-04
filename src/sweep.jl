@@ -6,9 +6,9 @@ abstract type AbstractSweep <: AbstractUpdate end
 Visit every site from left to right on each sweep. Bind the period length
 with `sweep_states(sweep, site_count)`; constructing the iterator changes no factors.
 """
-@option struct CircularSweep <: AbstractSweep
+Base.@kwdef struct CircularSweep <: AbstractSweep
     max_sweeps::Int
-    function CircularSweep(max_sweeps::Integer)
+    function CircularSweep(max_sweeps::Integer)::CircularSweep
         max_sweeps >= 0 || throw(ArgumentError("max_sweeps must be non-negative"))
         return new(Int(max_sweeps))
     end
@@ -20,9 +20,9 @@ end
 Visit `1, 2, …, N, N-1, …, 2` on each round trip. Requires at least two sites.
 Bind N with `sweep_states(sweep, N)`.
 """
-@option struct ZigzagSweep <: AbstractSweep
+Base.@kwdef struct ZigzagSweep <: AbstractSweep
     max_sweeps::Int
-    function ZigzagSweep(max_sweeps::Integer)
+    function ZigzagSweep(max_sweeps::Integer)::ZigzagSweep
         max_sweeps >= 0 || throw(ArgumentError("max_sweeps must be non-negative"))
         return new(Int(max_sweeps))
     end
